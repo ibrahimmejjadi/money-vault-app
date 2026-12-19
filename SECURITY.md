@@ -19,6 +19,9 @@ This is a personal project. I will read reports and reply when I can, with no pr
 - Your password is the protection. Someone who has your backup file can keep guessing it, so use
   a long one.
 - The PIN only hides amounts on screen. It does not encrypt anything.
+- Two-step unlock (authenticator code) is a second screen lock. The code is checked by the app on
+  your device, after the password has decrypted the vault. It does not encrypt anything extra:
+  someone with your backup file and your password can get around it by changing the code.
 - It cannot protect you from a virus on your device, or from someone using it while the vault is
   open.
 - Exported CSV files, printed reports and PDFs are not encrypted.

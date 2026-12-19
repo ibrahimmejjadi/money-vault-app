@@ -29,6 +29,7 @@ All numbers and names below are made up.
 - Monthly and yearly reports, printable
 - Amounts hidden on opening, shown with a PIN
 - Encrypted backup files you keep yourself
+- Optional two-step unlock with an authenticator app (a second screen lock)
 
 ## How to use it
 
