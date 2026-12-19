@@ -1,9 +1,10 @@
 MONEY VAULT - how to use it
 ===========================
 
-Keep ALL the files in this folder together:
-  index.html, style.css, app.js, crypto.js, charts.js, scene3d.js, three.min.js
-If one is missing, the app will not work.
+Keep ALL the files together in one folder, exactly as you downloaded them. If one is
+missing, the app may not work. It is made for a computer: download it, unzip it and open
+index.html. No install and no account are needed. It only uses the internet for "Convert"
+and for the optional email alert.
 
 
 FIRST TIME
@@ -296,8 +297,7 @@ HOW SAFE IS IT?
   to be redirected anywhere else, and give up after 12 seconds.
 - The page may only run its own files: no script from another site and no
   script hidden inside the page can run, and it cannot send anything to
-  any other address. The website adds the same rules, forbids being shown
-  inside another site (a fake page on top), and is HTTPS only.
+  any other address.
 - Auto-lock is also checked the moment you come back to the app, so a
   phone left in a pocket is locked when you look at it again.
 - What it protects: the backup files and the saved data, when the vault
