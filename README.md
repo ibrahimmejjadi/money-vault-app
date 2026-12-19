@@ -42,12 +42,16 @@ If you forget your password, nobody can recover your data. Not even me.
 
 - The vault is encrypted with AES-256-GCM. The key comes from your password
   (PBKDF2-SHA256, 600,000 rounds), using the browser's own cryptography.
-- Your money data is never sent anywhere. The app calls out in two cases only: **Convert** asks
+- Your money data is never sent anywhere. The app itself calls out in two cases only: **Convert** asks
   open.er-api.com for an exchange rate, and, only if you set it up with your own EmailJS keys,
   an alert email after three wrong PINs.
 - **No human security expert has reviewed this app.** Use it at your own risk, keep backups,
   and use a long password.
 - The PIN only hides amounts on screen. Your password is what protects the data.
+
+## Support
+
+[Support: ask for help, report a bug or suggest an idea](https://docs.google.com/forms/d/e/1FAIpQLSeeVULaJye1FRSffpbTX2n8JGhH7mQegcDjyj3gHah8Uv9ebg/viewform) (a Google Form, no account needed). The same link is in the app under **Settings**. Security problems go through [SECURITY.md](SECURITY.md) instead.
 
 ## Tests
 
