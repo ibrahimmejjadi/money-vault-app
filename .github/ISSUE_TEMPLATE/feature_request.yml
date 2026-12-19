@@ -1,0 +1,10 @@
+name: Idea or feature request
+description: Something you would like the app to do
+title: "Idea: "
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What would you like, and what problem would it solve for you?
+    validations:
+      required: true

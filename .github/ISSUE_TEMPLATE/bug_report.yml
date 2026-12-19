@@ -1,0 +1,22 @@
+name: Bug report
+description: Something does not work as it should
+title: "Bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. Never paste your password, your PIN, a .vault file or your real amounts.
+        For a security problem, do not open an issue: use Security > Report a vulnerability.
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead. Use made-up numbers.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on Windows 11
+    validations:
+      required: true
