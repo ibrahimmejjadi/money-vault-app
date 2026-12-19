@@ -1,0 +1,423 @@
+MONEY VAULT - how to use it
+===========================
+
+Keep ALL the files in this folder together:
+  index.html, style.css, app.js, crypto.js, charts.js, scene3d.js, three.min.js
+If one is missing, the app will not work.
+
+
+FIRST TIME
+----------
+1. Double-click  index.html . It opens in your web browser (Chrome is best).
+2. Pick your currency, then choose a password and type it twice.
+3. Tick the box "I understand..." and click  Create vault .
+4. Open your bank app. Type what it shows RIGHT NOW in "Bank account".
+   Type the cash you have in your wallet in "Cash". Click  Start tracking .
+
+TYPING AMOUNTS
+--------------
+Simplest way: a DOT for centimes, nothing else.   12450.75
+- At most 2 digits after the dot (dirhams have 2 decimals).
+- Spaces or commas for thousands are fine too:  12 450.75  or  12,450.75
+- Under every amount box, the app shows "Read as ..." so you can check
+  it understood you. If the number is unclear (for example 3 or more
+  digits after the dot), it shows a red message and refuses to save.
+
+
+EVERY DAY
+---------
+- Click the big green  +  button (or press N on the keyboard).
+- Choose  Money out ,  Money in  or  Transfer  (for example taking cash
+  out at an ATM is a Transfer from Bank account to Cash).
+- Type the amount, pick a category, write what it was, click  Add .
+- Everything saves by itself, encrypted.
+- Notes you used before: while you type a note, the ones you use most are offered (tap one).
+  A note used before picks the category it had last time ("Marjane" was Groceries, so it is
+  Groceries again; the category glows gold for a moment). If you chose a category yourself
+  first, it is never changed. Money in and money out keep their own notes.
+- Transactions > the search box finds notes, categories and accounts. It also searches by
+  amount:  >500  more than 500,  <100  less than 100,  >=500  /  <=100  with the limit itself,
+  100-250  between the two. The count and totals under it follow what is found.
+  While amounts are hidden, search never looks at amounts (a count that changes would give
+  them away without your PIN): show the amounts first to search by amount.
+- Settings > Categories: the x removes a category. If transactions or scheduled entries use it,
+  you pick the category they move to first (nothing is left without a category).
+- Accounts: a bar at the top gives the total across your accounts and how recently they were
+  matched with the bank, with Move money and Add account. Each account card shows its balance,
+  its last 30 days as a line, this month's money in and out (transfers included), a badge for
+  when it was last matched, and Match with bank, Transactions and Edit.
+- Deleted something by mistake? For 8 seconds the message at the bottom has an  Undo  button
+  (a thin gold line shows the time left). It puts the transaction back exactly as it was. The
+  same works for a goal, a lent or borrowed line, and a scheduled entry you stopped. Locking the
+  vault ends the offer.
+
+SCHEDULED MONEY IN AND OUT (salary, rent, subscriptions...)
+-----------------------------------------------------------
+In the same + form, for Money in or Money out:
+- Pick a date AFTER today: the button says  Schedule . Nothing is added yet.
+- Repeat: Only once, Every week, Every month or Every year. With a repeat it keeps coming back.
+  If the date is today (or earlier), this one is added now and the next one is scheduled.
+- "Every month" keeps its day: set on the 31st, it is due on the 30th in April and on the
+  31st again in May.
+- On its day (the first time you open the vault on or after it) it ASKS you first:
+    Approve       adds it as planned.
+    Adjust        change the amount or the date of this one (tick "Use this amount from now on"
+                  for a raise or a new price).
+    Drop          skip this one; the next one stays planned.
+    Decide later  asks again next time you open the vault.
+  If you did not open the vault for a while, each missed date is asked, one after another
+  ("1 of 3"), each with its own date.
+- Planned money shows at once in this month's top numbers (In this month, Out this month, Net),
+  with a small gold line under the chip: "2,000.00 planned · 25 Dec". It is not on the account
+  cards, the charts or the transaction list until its day comes and you approve it. Every date
+  still to come this month counts (a weekly entry, each week), whatever the next-month switch.
+- Transactions > Scheduled lists what is coming, with the next date. One that is waiting shows
+  "Waiting · review". The x stops an entry (what it already added stays).
+- Transactions > "Comes back every month": money with the same note, once a month, three months
+  in a row up to now, at about the same amount (within 15 %), that is not scheduled yet: a
+  subscription, rent, a phone bill, a salary. Shopping several times a month is not listed.
+    Schedule it   opens the + form already filled in: same note, amount, category and account,
+                  the next date a month after the last one, Every month. Check it and tap Schedule.
+    x             never suggest this one again.
+  It shows only when no filter is set, and only the 5 biggest.
+
+COUNT IT IN THE NEXT MONTH
+- Tick "Count it in the next month" in the + form (or on a scheduled entry) for money that
+  belongs to the next month: a salary paid on the 24th or the 28th is money for next month.
+- It counts in next month's "In this month", "Where it went", the month flow and the
+  transactions filter. Its date and your balance stay real: the money is in the bank on the 28th.
+- The line under the switch says it in words: "Paid 25 Dec · counts in January 2027".
+- Setting up a monthly salary that starts later (say 25 Dec) while this month's salary was
+  already paid (25 Nov, which counts in December): a second switch appears, "Also add the one
+  paid on 25 Nov", already on. Keep it on and that one is added now, so this month has it.
+  It does not appear when this month already has money in that category.
+- Each copy of the vault (each browser, each backup file) runs its own schedule.
+
+
+BUDGETS (a monthly limit per category)
+--------------------------------------
+- Overview > Budgets > Set budgets: type a monthly limit next to a category (Groceries, Cafes,
+  Transport...). Leave one empty for no limit. Change them any time with  Edit .
+- Each category with a limit gets a bar for this month:
+    green   under 75 % of the limit
+    gold    from 75 %
+    red     over the limit ("Over by ...")
+  The striped end of a bar is money still planned this month (scheduled bills to come): it
+  counts toward the limit before it is spent. The small white tick shows where an even month
+  would be today: a bar past the tick is spending faster than the month goes by.
+- Under the bar: what is left (or how much over), and the percent used.
+- Tap a row to see that category's spending this month.
+- When a new expense takes a category past 75 % of its budget, or over it, a message says so
+  right after its scene ("Groceries: over this month's budget by 50.00 MAD"). Only when it
+  crosses the line, not on every expense. With amounts hidden it gives no number.
+- While amounts are hidden, the amounts are dots and the bars are blurred. "Percentages only"
+  shows the bars and the percent, without amounts.
+
+SAVINGS GOALS (a trip, a car, an emergency fund...)
+---------------------------------------------------
+- Overview > Goals > New goal: a name, a target amount and, if you want, the month you want it
+  by.
+- "Counted from" decides how the goal moves:
+    The balance of an account   the goal follows that account by itself (a Savings account:
+                                every transfer into it moves the goal).
+    What I add by hand          tap  Add  on the goal each time you put money aside;  Take out
+                                takes some back. It is a marker only: it moves no money.
+- Each goal shows a ring that fills up, what is saved out of the target, and what is left.
+  With a target month it says how much to put aside each month to get there (this month and
+  the target month both count). Past its month, it says so.
+- Reached: the ring turns gold with a tick.
+- The moment a goal is reached, gold flakes burst out of its card and a message says so (once;
+  again only if it falls back under its target and is reached again).
+- Tap a goal to change or delete it. Deleting a goal never touches your money or transactions.
+- While amounts are hidden, the amounts are dots and the rings are blurred.
+
+THE MONTHLY REPORT (one month on one page)
+------------------------------------------
+- Overview > In numbers > "The full monthly report". It opens on the month that card shows;
+  the arrows at the top step through your months.
+- What is on it:
+    Money in, money out, and what you kept (or how much you were short), each against the
+    month before.
+    Where it went, category by category, with its share and the change on the month before.
+    Where it came from.
+    The five biggest expenses.
+    Spent per day on average, number of transactions, days without spending, and the day you
+    spent the most.
+    Your budgets: how many were kept, and by how much one went over.
+- The month in progress says "so far" and is compared with last month up to the same day.
+- From the 3rd of the month, it also says where the month is heading: "At this pace: about
+  4,560.00 MAD out by 31 December". What you spent by hand is carried on at the same daily rate;
+  scheduled payments are counted once, as they are. So schedule your rent and bills (see
+  "Comes back every month"): a big rent typed by hand would be read as everyday spending and
+  push the figure up.
+- Only what really happened is counted. Planned money that is not due yet is left out, so this
+  month's report can show less than the numbers at the top of the Overview. Transfers between
+  your accounts are neither in nor out.
+- Money lent or borrowed is counted (it really moved), and a line under the report says how
+  much of it there was.
+- Budgets of past months are measured against the limits as they are set today.
+- Month | Year at the top switches to the whole year: money in, out and kept against the year
+  before (to the same day while the year is running), month by month with a bar for in and out
+  and what was kept, the best month (most kept) and the month you spent the most, the average
+  spent per month (months with nothing recorded are not counted), and where the year's money
+  went. Arrows step through the years. It prints the same way.
+- "Print or save as PDF" opens the print window with the report alone, dark on white. Choose
+  "Save as PDF" there to keep a file.
+- A printed page or a PDF is NOT encrypted: anyone who opens it reads your numbers. With
+  amounts hidden, the page shows dots too.
+
+LENT AND BORROWED (money a friend owes you, or that you owe)
+-----------------------------------------------------------
+- Overview > Lent and borrowed > New: choose  I lent money  or  I borrowed money, then who, how
+  much, the date and, if you want, the day it is due and a note.
+- "Also take it out of an account now" (or "add it", when you borrow) writes the real movement
+  in your transactions, under the category  Lending & debts, so your balance still matches
+  your bank. Turn it off if that movement is already in your transactions.
+- The card shows two totals,  They owe you  and  You owe, then one line per person with what
+  is left and a bar that fills as the money comes back. Past its due day, the line turns red
+  and says "Was due".
+- Paid back / Pay back: all of what is left, or type less for a part. It can also add the
+  movement to an account. You cannot pay back more than what is left.
+- When nothing is left the line moves under "Show settled".
+- Tap a line to change or delete it. Changing or deleting it never touches the transactions
+  already recorded: change those in Transactions if the amount was wrong.
+- Good to know: the movements under  Lending & debts  count in "In this month" and "Out this
+  month" like any other transaction, because the money really left or entered your account.
+- While amounts are hidden, the amounts are dots.
+
+ONCE A WEEK: "MATCH WITH BANK"  (this is the important one)
+-----------------------------------------------------------
+This is how you find money that left your account without you noticing.
+1. Click your bank account card, then  Match with bank .
+2. Type the balance your bank app shows right now.
+3. The vault shows the difference:
+   - "Perfect match": click  Mark as matched . Your numbers are right.
+   - "Missing": something left your account that you did not record.
+     Look in your bank app for it and add it. Whatever you cannot find,
+     click  Book ... as untracked , so the vault equals your bank again.
+   "Untracked (bank difference)" in the "Where it went" chart shows you
+   how much money you lose track of every month.
+
+
+BACKUPS
+-------
+Your data is saved inside the browser you use, encrypted.
+To keep a copy (or use another computer):
+1. Click the download arrow at the top (or Settings > Download backup file).
+   A file called  money-vault-YYYY-MM-DD.vault  is downloaded.
+2. Keep that file somewhere safe, away from this computer.
+3. A small gold dot on the download arrow reminds you when you have made
+   5 or more changes since your last backup.
+- Settings > Backup shows how safe your backup is, with a ring: green "up to date", gold "a new
+  backup is due" (over a week, or 5 changes since), red "no backup yet" or "old" (over a month,
+  or 30 changes).
+- Every backup file is read back before it is handed to you: it must open with your key and
+  hold exactly your vault. If it does not, nothing is downloaded and the message says so.
+  Every save in the browser is read back the same way before it replaces the copy that works.
+
+On another computer or another browser:
+1. Download the app there too and open index.html.
+2. Click  Open a backup file , pick your newest .vault file, and type your password.
+
+THE PASSWORD
+------------
+- Your password is never stored anywhere. It is turned into the key that
+  locks the data. Without it, the backup file is just random letters.
+- If you forget it, NOBODY can open your data. Not me, not Google, not
+  the app. Write it down on paper and keep it somewhere safe, or keep it
+  in a password manager.
+- A long password is much stronger than a short complicated one.
+  A sentence like  my cat eats 3 croissants on sunday  is excellent.
+- A new password (a new vault, or Change password) is refused when it is too easy to guess:
+  numbers only, one key repeated, a run of keys (abcdefgh, azertyuiop), one of the passwords
+  everyone tries first (password, motdepasse, iloveyou, morocco... even as P@ssw0rd2026), or
+  just very weak. The line under the strength bar says why while you type. A password you
+  already use is not affected.
+- Settings > Change password lets you change it. Old backup files keep
+  the OLD password, so download a new backup after changing it.
+
+
+PRIVACY BUTTONS
+---------------
+- Amounts are hidden (•••••• MAD) when you open the vault. Click the eye icon
+  (top right) and pick one, then type your PIN:
+    Show amounts       every number. They stay shown until you click the eye
+                       again or lock the vault.
+    Percentages only   amounts stay dots, but the charts are sharp and each
+                       category shows its % (Groceries 59%), so you can follow
+                       the trend with people around. The eye shows a small %.
+  Click the eye again to hide everything.
+  The first time, with no PIN yet, it asks your vault password and lets
+  you choose a PIN (4 to 6 digits).
+- The PIN is typed into glass boxes, one per digit. A box shows a gold dot,
+  never the digit, so nobody can read your PIN over your shoulder. On a
+  phone, tap the boxes to bring up the keypad.
+  When the last digit is in, it is checked by itself: the boxes gather into
+  a ring, circle once and close into one box. If the PIN is right, that box
+  turns into a green tick. Then the amounts appear: the total counts up and
+  the other amounts "decode" into the real numbers. A wrong PIN sends the
+  boxes back into the row, red, and clears them.
+  A PIN set before the boxes existed: the first time, type it and press
+  Enter. The app then knows its length and checks it by itself from then on.
+- Settings > Security > Change PIN: your vault password, then the new PIN
+  twice, in the same boxes.
+- 3 wrong PINs in a row: the PIN is blocked until the vault password is
+  typed (plus the emailed code, if email alerts are set up).
+
+OPENING A BACKUP FILE
+---------------------
+A backup file opened in a browser that already has a vault does NOT replace it: the top bar
+says "Opened from file", and the lock button takes you back to your vault. In a browser with
+no vault yet, the opened file becomes the vault. Changes to an opened file stay only in that
+window until you download it again.
+
+- Lock icon: locks the vault right away.
+- It also locks by itself after 10 minutes without activity
+  (change this in Settings).
+- Settings > Export CSV makes a spreadsheet file. That file is NOT
+  encrypted: anyone who opens it sees your numbers. Delete it after use.
+
+
+HOW SAFE IS IT?
+---------------
+- Encryption: AES-256-GCM, key made from your password with
+  PBKDF2-SHA256 (600,000 rounds, the figure security guides recommend
+  today). This is the same kind of encryption banks and password managers
+  use. A vault saved before December 2026 used 310,000 rounds: it opens as
+  always and is saved again at the stronger setting the moment you unlock
+  it (a backup file you open, when you next download it). Your password
+  does not change.
+- Your money never goes on the internet. The app only ever calls out in
+  two cases, and sends no money data in either:
+    "Convert" on an amount   asks open.er-api.com for an exchange rate
+                             (only the two currency codes are sent).
+    3 wrong PINs             sends the alert email, if you set one up.
+  Both calls send no cookies and no page address, are never cached, refuse
+  to be redirected anywhere else, and give up after 12 seconds.
+- The page may only run its own files: no script from another site and no
+  script hidden inside the page can run, and it cannot send anything to
+  any other address. The website adds the same rules, forbids being shown
+  inside another site (a fake page on top), and is HTTPS only.
+- Auto-lock is also checked the moment you come back to the app, so a
+  phone left in a pocket is locked when you look at it again.
+- What it protects: the backup files and the saved data, when the vault
+  is locked. Someone who finds the files cannot read them without the
+  password.
+- What it cannot protect: someone using your computer while the vault is
+  OPEN, or a virus on your computer. Lock it when you walk away.
+
+
+The 3D graphics use three.js (MIT licence, (c) 2010-2021 three.js authors).
+
+MONEY ANIMATIONS (payfx.js)
+After you save a NEW transaction, a short 3D scene plays (tap anywhere to skip to the end):
+- Expense, bank account: your card meets a payment terminal, inserted with a PIN or tapped
+  contactless, and the terminal prints a receipt.
+- Expense, cash account (named Cash, Especes, Liquide or Wallet): the EXACT Moroccan cash for the
+  amount is dealt onto a tray: notes 200 (blue), 100 (brown), 50 (green), 20 (violet), then coins
+  10, 5, 1 and 0.50 that spin down flat. Example: 386.50 = 200 + 100 + 50 + 20 + 10 + 5 + 1 + 0.50.
+  A long run of 200s shows as a pile (at most 10 notes on the tray); the line of chips under the
+  caption, and the "Notes & coins" row on the receipt, always give the exact count (e.g. 15 x 200).
+  Centimes below 0.50 have no coin here; they show as "+0.25" in the chips.
+  ATM scenes move the exact notes only (an ATM has no coins); cash received in the wallet gets
+  the notes and the coins. When amounts are hidden, no count is shown.
+- Transfer bank -> cash: an ATM withdrawal. Card in, PIN, "Retrait", the notes come out of the
+  cash drawer and go into a leather wallet, which folds shut.
+- Transfer cash -> bank: a deposit. The wallet opens and the notes go into the ATM's drawer,
+  which counts them.
+- Transfer bank -> bank: done at the ATM. Money in on a bank account: the credit counts up on
+  the ATM screen. Money in on a cash account: notes are handed into the wallet.
+How it looks: the notes are printed like real banknotes (fictional, "Money Vault · demo note"):
+fine engraved lines, a rosette, microtext around the border, a watermark with a monogram, a
+windowed security thread and a rainbow foil patch that catch the light, red serial numbers.
+The wallet has a real bill pocket: notes slide in under its leather (and out of it for a
+deposit), closed at the sides. The ATM's card reader has a raised, green-lit mouth with a real
+opening a little wider than the card, which goes in and disappears into the dark.
+Every scene ends on the receipt, as a readable paper ticket with the real details: amount,
+type, category, the reason you typed, the account(s) and the date. It waits for you:
+- Approve (or Enter / Esc): a green APPROVED stamp lands on it and it closes.
+- Edit: opens the saved transaction so you can fix it.
+On the Overview, the money then flies between the account cards as small coins, and the
+balances on those cards count to their new value: the paying card as the coins leave, the
+receiving card when they land. A scheduled entry that arrives while the vault is open does the
+same. (While amounts are hidden, the balances stay as dots.)
+Settings > Money animations: turn it off, choose the card style, or preview each scene.
+Opening the vault: with the right password, two heavy vault doors close over the lock screen and
+the gold seal turns. The first time after opening the page, the doors stay shut while every 3D
+scene is prepared: a thin gold ring around the seal fills one step per scene, under it "Getting
+your vault ready". When it is full ("Ready") the doors open onto your Overview. About 5 seconds
+after the first visit (Chrome keeps what it prepared; the very first visit takes longer). After
+that every animation plays whole and smooth from its first frame. (Locking and unlocking again
+does not prepare them again: the doors just close and open. With animations turned off or
+"reduce motion" on, there are no doors and the scenes are prepared quietly.)
+If the screen ever hitches during a scene, the scene pauses and goes on: it never jumps ahead.
+On a phone the marble counter is drawn at half the size (it never shows more detail there).
+
+MORE MOVEMENT
+- Locking: two heavy vault doors slam shut from the top and the bottom, a gold seal turns in the
+  seam, then they open onto the lock screen. Your money leaves the screen when the doors meet.
+- The ‹ › month arrows on the Overview cards slide the chart in from the side you step to.
+- A due scheduled entry: Approve stamps it "Approved" (Adjust + Save stamps "Saved") before it
+  closes; Drop tears it into strips.
+- Showing amounts or percentages: the charts come into focus like a camera; hiding them blurs
+  them out again.
+
+MOVING AROUND
+- The total rolls to its value like a counter: each digit is a little drum that spins (the last
+  digits spin the most) and the drums settle one after another from left to right. It rolls when
+  the amounts are shown and whenever the total changes.
+- Changing tab: the page you leave slides away and the new one sweeps in from the side of the tab
+  you picked (Overview, Transactions, Accounts, Settings, left to right). The gold pill under the
+  tabs stretches across to the new tab, then settles on it.
+- Scrolling: the top bar turns into deeper glass with a soft shadow, and a thin gold line under
+  it fills with how far down the page you are. Panels rise gently into place as they come into
+  view. (Browsers too old for this simply show the page as before.)
+- With "reduce motion" turned on in your computer or phone settings, all of this is skipped.
+- On a phone, the account cards on the Overview are a row you swipe sideways (one card and a
+  peek of the next), so the charts are not pushed far down.
+- With a keyboard: Tab reaches every button, field, account card and row; Enter or Space opens it
+  (a gold ring shows where you are). N or + adds a transaction, Ctrl+S downloads a backup.
+
+OTHER NEW PIECES (ui.js, ui.css)
+- Date: a calendar instead of the browser's date box. Today / Yesterday / 2 days ago shortcuts,
+  arrows or the mouse wheel to change month, click the month name for a month grid, keyboard
+  arrows to move. Days that already have money show a green (in) or red (out) dot.
+- Every drop-down (account, category, filters, settings) is a styled list with colour dots,
+  a search box when the list is long, and keyboard support. On a phone these open as a sheet
+  from the bottom of the screen.
+- Delete: a red scan line runs down the transaction (or account, or category) and it falls apart
+  in paper strips; the list closes the gap.
+
+LIVE OVERVIEW (charts.js)
+Every card on the Overview reacts. On a computer, point at it; on a phone, tap it.
+- Top chips (In / Out / Net this month): tap to open those transactions. The small ▲/▼ % compares
+  with last month UP TO THE SAME DAY (on the 5th, the first 5 days of last month).
+- Account cards: the change over the last 30 days, under the balance.
+- Balance over time: 1M / 3M / 6M / 1Y / All. Point at the line for that day's exact balance and
+  the change since the start of the range.
+- Where it went: point at a colour on the ring (or a row of the list) and it grows, lifts out and
+  shows that category's total in the middle. Click or tap it to keep it picked; "See ...
+  transactions" then opens exactly that category's spending this month (a coloured chip at the
+  top shows it; tap it to see every category again). Each row also shows its total and a bar
+  for its size.
+  On a phone, a tapped readout (balance line, month flow) stays until you tap somewhere else.
+- Where it went, Month flow and In numbers each have their own ‹ This month › switcher: the
+  arrows step through earlier months (back to your first month with data), and tapping the month
+  name jumps back to this month.
+- This month's flow: where the month started, + money in, - each big category, = now.
+  The scale is zoomed onto where the month moves, so small steps stay visible.
+- In vs out: point at a month for in, out and what you kept; tap it to open that month.
+Under each chart, one line says what it shows, worked out from your own numbers only.
+When amounts are hidden, every amount there shows as dots and the ▲/▼ chips are not shown.
+
+TESTS (tests/ folder)
+---------------------
+Automated checks for the parts where a mistake would cost real money: reading typed amounts
+(parseAmount), the exact Moroccan notes and coins (breakdown, cashPlan), the month totals and the
+"vs last month up to the same day" comparison, and the vault encryption (seal / open, wrong
+password, one changed byte).
+How to run them: install Node.js 20 or newer (nodejs.org), open a terminal in this folder, type
+  node --test
+No install step and no internet are needed. The tests use made-up data only and never touch the
+vault saved in your browser. Lines marked "# TODO" are known problems that are written down but
+not fixed yet; they do not make the run fail.

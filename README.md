@@ -1,0 +1,50 @@
+# Money Vault
+
+A private money tracker that runs in your browser. Your data is encrypted on your own device.
+No account, no server, no tracking.
+
+## How this was made
+
+All the code was written by Claude, Anthropic's AI. The idea, the decisions and the testing are
+mine. I did not write the code myself.
+
+## What it does
+
+- Accounts, money in, money out and transfers, in your currency
+- Scheduled payments, budgets, savings goals, money lent and borrowed
+- Monthly and yearly reports, printable
+- Amounts hidden on opening, shown with a PIN
+- Encrypted backup files you keep yourself
+
+## How to use it
+
+1. Click **Code**, then **Download ZIP**, and unzip it.
+2. Double-click `index.html`. It opens in your browser (Chrome or Edge is best).
+3. Choose a password and start. The full guide is in [GUIDE.txt](GUIDE.txt).
+
+If you forget your password, nobody can recover your data. Not even me.
+
+## Privacy and security
+
+- The vault is encrypted with AES-256-GCM. The key comes from your password
+  (PBKDF2-SHA256, 600,000 rounds), using the browser's own cryptography.
+- Your money data is never sent anywhere. The app calls out in two cases only: **Convert** asks
+  open.er-api.com for an exchange rate, and, only if you set it up with your own EmailJS keys,
+  an alert email after three wrong PINs.
+- **No human security expert has reviewed this app.** Use it at your own risk, keep backups,
+  and use a long password.
+- The PIN only hides amounts on screen. Your password is what protects the data.
+
+## Known issue
+
+An amount typed with three digits after a single dot, such as `1.500`, is read as 1,500.
+Check the "Read as ..." line under the amount box before saving.
+
+## Tests
+
+With Node 20 or newer: `node --test`
+
+## License
+
+MIT with the Commons Clause: free to use, change and share, not to sell. See [LICENSE](LICENSE).
+The 3D graphics use three.js (MIT, Copyright 2010-2021 three.js authors).

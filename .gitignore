@@ -1,0 +1,7 @@
+# Never put money data in git: vault backups and CSV exports
+*.vault
+*.csv
+# system leftovers
+._*
+.DS_Store
+Thumbs.db

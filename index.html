@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- The deliberate exceptions to "fully offline": api.emailjs.com (only after 3 wrong PINs,
+       only if configured) and open.er-api.com (only when you tap "Convert" on an amount, to
+       fetch a live exchange rate - this is the one free no-key service found that actually
+       covers MAD; frankfurter.app and similar ECB-only ones don't). Nothing else ever calls out. -->
+  <!-- What this page may load and run: only its own files (no script from anywhere else, no inline
+       script), styles from its own files, pictures drawn by itself, and calls out to the two
+       services above only. An injected bit of code could neither run nor send anything away. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.emailjs.com https://open.er-api.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; child-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#05060f">
+  <title>Money Vault</title>
+  <!-- installable app: home screen on a phone, its own window on a laptop -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Money Vault">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe29a'/%3E%3Cstop offset='1' stop-color='%23c98a1e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23fff3cf' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css?v=44">
+  <link rel="stylesheet" href="theme.css?v=3">
+  <link rel="stylesheet" href="ui.css?v=12">
+</head>
+<body class="locked">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <canvas id="bg3d" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <section id="lock" class="screen" data-mode="unlock">
+    <div class="lock-card tilt">
+      <div class="glare"></div>
+      <div class="brand"><span class="brand-mark"></span>Money Vault</div>
+      <h1 id="lockTitle">Welcome back</h1>
+      <p id="lockSub" class="muted">Enter your password to unlock your money.</p>
+
+      <form id="lockForm" autocomplete="off">
+        <label class="field create-only"><span>Currency</span>
+          <select class="input" id="currencyPick">
+            <option value="MAD">MAD · Moroccan dirham</option>
+            <option value="EUR">EUR · Euro</option>
+            <option value="USD">USD · US dollar</option>
+            <option value="GBP">GBP · British pound</option>
+            <option value="CAD">CAD · Canadian dollar</option>
+            <option value="AED">AED · UAE dirham</option>
+          </select>
+        </label>
+        <div class="pw-wrap">
+          <input class="input pw" type="password" id="pw" placeholder="Password" autocomplete="current-password" spellcheck="false">
+          <button type="button" class="pw-eye" id="togglePw" aria-label="Show password"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+        <div class="create-only">
+          <input class="input pw" type="password" id="pw2" placeholder="Same password again" autocomplete="new-password" spellcheck="false">
+          <div class="strength" id="strength" data-s="-1"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="strength-label muted small" id="strengthLabel"></div>
+          <label class="ack"><input type="checkbox" id="ack"><span>I understand: if I forget this password, <b>nobody can recover my data</b>. Not even the app.</span></label>
+        </div>
+        <button class="btn primary big" id="lockBtn" type="submit"><span>Unlock</span><i class="spin"></i></button>
+        <p class="error" id="lockErr" role="alert"></p>
+      </form>
+
+      <div class="lock-alt">
+        <button type="button" class="link" id="openFileBtn">Open a backup file</button>
+        <button type="button" class="link" id="backToUnlock" hidden>Back to my vault</button>
+        <button type="button" class="link" id="reopenVisit" hidden></button>
+        <button type="button" class="link" id="newVaultBtn">Start a new vault</button>
+      </div>
+      <input type="file" id="fileInput" accept=".vault,application/json,application/octet-stream" hidden>
+    </div>
+  </section>
+
+  <main id="app" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark"></span><span class="brand-text">Money Vault</span></div>
+      <nav class="tabs" aria-label="Sections">
+        <button class="tab active" data-view="overview"><svg viewBox="0 0 24 24"><path d="M3 12 12 4l9 8"/><path d="M5 10v10h14V10"/></svg><span>Overview</span></button>
+        <button class="tab" data-view="txns"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Transactions</span></button>
+        <button class="tab" data-view="accounts"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><span>Accounts</span></button>
+        <button class="tab" data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>Settings</span></button>
+      </nav>
+      <div class="top-actions">
+        <div class="save-status" id="saveStatus" data-s="saved"><i></i><span>Saved · encrypted</span></div>
+        <button class="icon-btn" id="eyeBtn" title="Hide amounts (for when people are around)"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button class="icon-btn" id="backupBtn" title="Download backup file"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v3h16v-3"/></svg></button>
+        <button class="icon-btn" id="lockBtnTop" title="Lock"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="view" id="view-overview"></div>
+      <div class="view" id="view-txns" hidden></div>
+      <div class="view" id="view-accounts" hidden></div>
+      <div class="view" id="view-settings" hidden></div>
+    </div>
+
+    <button class="fab" id="fab" aria-label="Add transaction" title="Add transaction (N)"><span>+</span></button>
+  </main>
+
+  <div id="modal-root" hidden></div>
+  <div id="dialog-root" hidden></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div class="drop-overlay" aria-hidden="true"><div>Drop your <b>.vault</b> backup file to open it</div></div>
+
+  <!-- three.js r128, kept with the app's own files: no code is ever loaded from another site -->
+  <script src="three.min.js"></script>
+  <script src="crypto.js?v=3"></script>
+  <script src="charts.js?v=8"></script>
+  <script src="scene3d.js?v=3"></script>
+  <script src="payfx.js?v=22"></script>
+  <script src="ui.js?v=8"></script>
+  <script src="app.js?v=70"></script>
+  <script src="motion.js?v=6"></script>
+</body>
+</html>
