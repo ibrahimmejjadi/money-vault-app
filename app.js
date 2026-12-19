@@ -2078,6 +2078,11 @@
             .map(([v, l, d]) => `<button type="button" class="fx-prev" data-act="payfx-preview" data-id="${v}"><b>${l}</b><span>${d}</span><i aria-hidden="true">▶</i></button>`).join('')}
         </div>
       </section>
+      <section class="panel reveal" ${stagger(5)}>
+        <h3>Support</h3>
+        <p class="muted small">Need help, found a bug or have an idea? This opens a Google Form in your browser. The app sends nothing: only what you type there. Never include your password, PIN, vault file or real amounts.</p>
+        <div class="row-btns"><a class="btn support-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeeVULaJye1FRSffpbTX2n8JGhH7mQegcDjyj3gHah8Uv9ebg/viewform" target="_blank" rel="noopener noreferrer">Support</a></div>
+      </section>
       <section class="panel danger reveal" ${stagger(5)}>
         <h3>Danger zone</h3>
         <p class="muted small">Removes the vault from this browser only. Your backup files are not touched.</p>

@@ -1219,3 +1219,6 @@ body.privacy .lg b { filter: blur(6px); }
   .hero-meta > .chip:nth-child(3) { grid-column: 1 / -1; justify-self: start; }
   .hero-meta > .chip b { white-space: nowrap; }
 }
+
+/* a link that looks like the other buttons */
+a.support-link { display: inline-block; text-decoration: none; }
