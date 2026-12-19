@@ -8,6 +8,20 @@ No account, no server, no tracking.
 All the code was written by Claude, Anthropic's AI. The idea, the decisions and the testing are
 mine. I did not write the code myself.
 
+## Screenshots
+
+All numbers and names below are made up.
+
+![Overview](screenshots/overview.png)
+
+![Budgets, goals, lent and borrowed](screenshots/budgets-goals.png)
+
+![Monthly report](screenshots/report.png)
+
+| Lock screen | Phone |
+|---|---|
+| <img src="screenshots/lock.png" width="520" alt="Lock screen"> | <img src="screenshots/phone.png" width="220" alt="Phone view"> |
+
 ## What it does
 
 - Accounts, money in, money out and transfers, in your currency
