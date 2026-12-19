@@ -101,11 +101,10 @@ test('a first group starting with 0 is not a thousands group, so it is refused',
   reads('1.500,25', 150025);
 });
 
-// KNOWN FAILURE, see the PR description. Marked todo so it is reported but does not fail the run.
-//
-// README.txt says 3 or more digits after the dot are refused, but when the part before the dot
-//    has 1 to 3 digits the dot is read as a thousands separator. The code comment says this is on
-//    purpose, so it may be a spec question rather than a code bug; it is listed so it gets decided.
-for (const input of ['1.500', '12.345', '999.999', '1.234.567']) {
-  test(`KNOWN FAILURE: ${JSON.stringify(input)} (3 digits after a dot) is refused`, { todo: `today parseAmount(${JSON.stringify(input)}) = ${parseAmount(input)}` }, () => refuses(input));
-}
+test('a dot followed by 3 digits is refused, because it could mean two different amounts', () => {
+  for (const input of ['1.500', '12.345', '999.999', '1.234.567', '-1.500', '1.500 MAD']) refuses(input);
+  reads('1.500,25', 150025);        // dot for thousands is clear when a comma gives the centimes
+  reads('1.234.567,5', 123456750);
+  reads('1,500', 150000);           // comma for thousands still works
+  reads('1500', 150000);
+});

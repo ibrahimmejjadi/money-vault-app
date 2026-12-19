@@ -35,11 +35,6 @@ If you forget your password, nobody can recover your data. Not even me.
   and use a long password.
 - The PIN only hides amounts on screen. Your password is what protects the data.
 
-## Known issue
-
-An amount typed with three digits after a single dot, such as `1.500`, is read as 1,500.
-Check the "Read as ..." line under the amount box before saving.
-
 ## Tests
 
 With Node 20 or newer: `node --test`
