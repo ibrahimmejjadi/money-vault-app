@@ -100,6 +100,8 @@
     const tseps = intPart.match(/[.,]/g) || [];
     if (tseps.length) {
       if (new Set(tseps).size > 1) return NaN;
+      // "1.500" could mean 1.5 or 1500, so it is refused; "1.500,25" is clear and accepted
+      if (tseps[0] === '.' && !dec) return NaN;
       const groups = intPart.split(/[.,]/);
       if (!/^[1-9]\d{0,2}$/.test(groups[0]) || groups.slice(1).some(g => !/^\d{3}$/.test(g))) return NaN;
       intPart = groups.join('');
