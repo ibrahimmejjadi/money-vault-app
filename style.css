@@ -1221,4 +1221,9 @@ body.privacy .lg b { filter: blur(6px); }
 }
 
 /* a link that looks like the other buttons */
-a.support-link { display: inline-block; text-decoration: none; }
+a.support-link { display: inline-block; text-decoration: none; color: var(--text); }
+
+/* two-step unlock: the setup key and the recovery codes, easy to read and copy */
+.ts-key { font-family: ui-monospace, Consolas, monospace; font-size: 16px; letter-spacing: .04em; text-align: center; padding: 14px; margin: 10px 0; border-radius: 14px; border: 1px dashed rgba(255, 207, 107, .5); background: rgba(255, 207, 107, .07); user-select: all; word-spacing: .2em; }
+.ts-codes { font-family: ui-monospace, Consolas, monospace; font-size: 17px; letter-spacing: .08em; columns: 2; padding-left: 28px; margin: 10px 0 14px; user-select: text; }
+.ts-saved { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }

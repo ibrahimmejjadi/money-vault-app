@@ -353,7 +353,7 @@
     card.classList.add('shake');
   }
 
-  let upgradeSeal = false;
+  let upgradeSeal = false, recoveryUsed = null;
   async function onLockSubmit(e) {
     e.preventDefault();
     const m = $('#lock').dataset.mode;
@@ -376,8 +376,17 @@
       } else {
         const pkg = m === 'file' ? pendingFile.text : readCache();
         const res = await Vault.open(pw, pkg);
+        // two-step unlock, when it is on: nothing is shown until the code is right
+        const two = res.data.settings && res.data.settings.totp;
+        let usedRecovery = false;
+        if (two) {
+          const how = await askSecondStep(two);
+          if (!how) return shake('Two-step unlock was not passed. The vault stays locked.');
+          usedRecovery = how === 'recovery';
+        }
         state = migrate(res.data);
         session = res.session;
+        if (usedRecovery) recoveryUsed = state.settings.totp.recovery.length;
         if (Vault.needsUpgrade(session)) { session = await Vault.createSession(pw); upgradeSeal = true; }
         visitPkg = null;
         if (m === 'file') {
@@ -397,6 +406,12 @@
       await openVault(m === 'create');
       // saved again at once with the stronger key (an opened backup file is saved when you download it)
       if (upgradeSeal) { upgradeSeal = false; if (!visitPkg) persist(); }
+      // a recovery code works once: save that it is used up, and say how many are left
+      if (recoveryUsed !== null) {
+        const left = recoveryUsed; recoveryUsed = null;
+        persist();
+        toast(left ? `Recovery code used. ${left} left. Check your authenticator in Settings.` : 'That was your last recovery code. Turn two-step unlock off and on again for new ones.', 'out');
+      }
     } catch (err) {
       resetPrep();   // bring the form back if the padlock was showing
       clearDoors();
@@ -407,6 +422,92 @@
       btn.classList.remove('busy');
       btn.disabled = false;
     }
+  }
+
+  // ---------- two-step unlock (authenticator app) ----------
+  // Asked after the password, when it is on. Resolves 'code', 'recovery', or null (given up, or
+  // too many wrong tries). A used recovery code is taken off the list it was passed.
+  function askSecondStep(two) {
+    return new Promise(resolve => {
+      let settled = false, tries = 0;
+      const finish = v => { if (settled) return; settled = true; closeModal('dialog-root'); resolve(v); };
+      openModal(`
+        <h2>Two-step unlock</h2>
+        <p class="muted small">Type the 6-digit code from your authenticator app. Lost your phone? Type one of your recovery codes.</p>
+        <form id="tsForm" class="form" autocomplete="off">
+          <label class="field"><span>Code</span><input class="input" id="tsCode" inputmode="numeric" autocomplete="one-time-code" maxlength="13" autofocus></label>
+          <p class="error" id="tsErr" role="alert"></p>
+          <div class="row-btns end"><button type="button" class="btn" id="tsNo">Cancel</button><button class="btn primary">Unlock</button></div>
+        </form>`, m => {
+        $('#tsNo', m).addEventListener('click', () => finish(null));
+        $('#tsForm', m).addEventListener('submit', async e => {
+          e.preventDefault();
+          const typed = $('#tsCode', m).value;
+          if (await TOTP.verify(two.secret, typed)) return finish('code');
+          const i = await TOTP.findRecovery(two.recovery, typed);
+          if (i > -1) { two.recovery.splice(i, 1); return finish('recovery'); }
+          if (++tries >= 5) return finish(null);
+          $('#tsErr', m).textContent = 'That code is not right. Wait for the next one and try again. Check that your phone clock is on automatic.';
+          $('#tsCode', m).value = '';
+        });
+      }, 'dialog-root');
+      watchDismiss('dialog-root', () => finish(null));
+    });
+  }
+
+  // Turning it on: your password, then the setup key into the authenticator, then a code from it
+  // to prove it works, then the recovery codes. Nothing is saved until the last step.
+  async function setUpTwoStep() {
+    if (!(await confirmVaultPassword('Turn on two-step unlock'))) return;
+    await new Promise(r => setTimeout(r, 300));
+    const secret = TOTP.newSecret();
+    const codes = TOTP.newRecoveryCodes();
+    openModal(`
+      <h2>Set up your authenticator</h2>
+      <p class="muted small">In Google Authenticator, Microsoft Authenticator or a similar app, choose <b>Enter a setup key</b>. Name: Money Vault. Type: time based.</p>
+      <div class="ts-key" id="tsKey">${secret.match(/.{4}/g).join(' ')}</div>
+      <div class="row-btns"><button type="button" class="btn" id="tsCopy">Copy the key</button><a class="btn support-link" href="${esc(TOTP.uri(secret))}">Open in my authenticator</a></div>
+      <form id="tsSetup" class="form" autocomplete="off">
+        <label class="field"><span>Then type the 6-digit code it shows</span><input class="input" id="tsFirst" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
+        <p class="error" id="tsSetErr" role="alert"></p>
+        <div class="row-btns end"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Check the code</button></div>
+      </form>`, m => {
+      $('#tsCopy', m).addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(secret); toast('Key copied. Clear your clipboard after pasting it.'); }
+        catch { toast('Could not copy. Type the key by hand.'); }
+      });
+      $('#tsSetup', m).addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!(await TOTP.verify(secret, $('#tsFirst', m).value))) return ($('#tsSetErr', m).textContent = 'That code does not match. Check the key you typed and your phone clock.');
+        closeModal();
+        setTimeout(() => showRecoveryCodes(secret, codes), 320);
+      });
+    });
+  }
+  function showRecoveryCodes(secret, codes) {
+    if (!state) return;
+    openModal(`
+      <h2>Save your recovery codes</h2>
+      <p class="muted small">If you lose your phone, each code opens the vault once. Write them on paper. They are shown only now. Without your phone and these codes you cannot get in.</p>
+      <ol class="ts-codes">${codes.map(c => `<li>${c}</li>`).join('')}</ol>
+      <label class="ts-saved"><input type="checkbox" id="tsSaved"> I have written them down</label>
+      <div class="row-btns end"><button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn primary" id="tsDone" disabled>Turn on</button></div>`, m => {
+      $('#tsSaved', m).addEventListener('change', e => ($('#tsDone', m).disabled = !e.target.checked));
+      $('#tsDone', m).addEventListener('click', async () => {
+        const recovery = await Promise.all(codes.map(TOTP.hashCode));
+        if (!state) return;
+        state.settings.totp = { secret, recovery };
+        closeModal();
+        commit('Two-step unlock is on', 'in');
+      });
+    });
+  }
+  // Turning it off needs a current code (or a recovery code), so an open vault left alone is not enough
+  async function turnOffTwoStep() {
+    const two = state.settings.totp;
+    if (!two || !(await askSecondStep({ secret: two.secret, recovery: [...two.recovery] })) || !state) return;
+    delete state.settings.totp;
+    commit('Two-step unlock is off', 'out');
   }
 
   function migrate(d) {
@@ -2019,6 +2120,14 @@
             <button class="btn" data-act="change-pw">Change password</button>
             <button class="btn" data-act="lock">Lock now</button>
           </div>
+          <div class="field"><span>Two-step unlock (authenticator app)</span>
+            <div class="row-btns">${s.totp
+              ? '<button class="btn" data-act="two-off">Turn off</button>'
+              : '<button class="btn" data-act="two-on">Turn on</button>'}</div>
+            <p class="muted small">${s.totp
+              ? `On. Opening the vault asks for your password, then a code. Recovery codes left: ${s.totp.recovery.length}.`
+              : 'Off. Optional: after your password, also ask for a code from your phone. It is a second screen lock, not extra encryption: a long password still protects your backup files.'}</p>
+          </div>
           <div class="field"><span>PIN to reveal hidden amounts</span>
             <div class="row-btns">
               <button type="button" class="btn" id="pinSave">${s.pin ? 'Change PIN' : 'Set PIN'}</button>
@@ -3497,6 +3606,8 @@
       case 'backup': downloadBackup(); break;
       case 'import': pickFile(); break;
       case 'export-csv': exportCSV(); break;
+      case 'two-on': setUpTwoStep(); break;
+      case 'two-off': turnOffTwoStep(); break;
       case 'change-pw': openChangePw(); break;
       case 'lock': requestLock(); break;
       case 'del-cat': deleteCategory(id); break;

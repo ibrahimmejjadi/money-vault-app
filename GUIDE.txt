@@ -220,6 +220,17 @@ On another computer or another browser:
 1. Download the app there too and open index.html.
 2. Click  Open a backup file , pick your newest .vault file, and type your password.
 
+TWO-STEP UNLOCK (optional)
+--------------------------
+Settings > Security > Two-step unlock > Turn on.
+1. Type your vault password.
+2. In an authenticator app on your phone, choose "Enter a setup key" and type the key shown.
+3. Type the 6-digit code the app shows.
+4. Write down the 5 recovery codes. Each opens the vault once if you lose your phone.
+From then on, opening the vault asks for your password and then a code. Turn it off in the same
+place (it asks for a code). It is a second screen lock: it does not make a backup file harder to
+decrypt, so keep a long password. Without your phone AND your recovery codes you cannot get in.
+
 THE PASSWORD
 ------------
 - Your password is never stored anywhere. It is turned into the key that
