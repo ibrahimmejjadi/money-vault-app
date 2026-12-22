@@ -1233,3 +1233,7 @@ a.support-link { display: inline-block; text-decoration: none; color: var(--text
 .say .input { flex: 1; min-width: 0; border-color: rgba(255, 207, 107, .35); }
 #sayNote:empty { display: none; }
 @media (max-width: 480px) { .say { flex-wrap: wrap; } .say .input { flex-basis: 100%; } }
+
+/* the converter: the amount and the currency share the row evenly */
+.fx-row > .input { flex: 1 1 0; min-width: 96px; }
+.fx-row > .ui-sel { flex: 1 1 0; min-width: 96px; width: auto; }

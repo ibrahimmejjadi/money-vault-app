@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('./helpers/sandbox');
 
-const sb = load(['quick.js']);
+const sb = load(['words.js', 'quick.js']);
 const Q = sb.run('QuickEntry');
 const accounts = [{ id: 'bank', name: 'Bank account' }, { id: 'cash', name: 'Cash' }];
 const categories = [
@@ -61,7 +61,7 @@ test('one account only: a withdrawal is not a transfer', () => {
 
 test('the English word "the" is not the French word for tea', () => {
   assert.equal(read('I paid 200 cash for the doctor').categoryId, 'hea');
-  assert.equal(read('I paid the 45 cash for a car').categoryId, undefined);
+  assert.notEqual(read('I paid the 45 cash for a thing').categoryId, 'res');
   assert.equal(read('payé 12 en espèces pour un thé').categoryId, 'res');
   assert.equal(read('paid 12 cash for tea').categoryId, 'res');
 });

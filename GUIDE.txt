@@ -58,8 +58,13 @@ At the top of the + form, type a sentence and press Enter or tap Fill:
    paid 300 cash for transport        withdrew 500 from the ATM
    received 9500 salary on the bank   hier j'ai payé 45,50 en espèces pour un café
 It fills the type, amount, account, category, date (yesterday / hier) and note. Nothing is saved
-until you check it and tap Add. An unclear amount such as 1.500 is left empty, not guessed. It
-runs on your device with simple rules: no internet and no AI. It will not understand everything.
+until you check it and tap Add. An unclear amount such as 1.500 is left empty, not guessed.
+It knows several hundred everyday words (words.js) and sorts them into your categories. A note you
+used before keeps the category you gave it. When nothing you have fits, it offers a new category,
+such as Laundry, made only when you tap Add. When it does not know, it uses Other and says so.
+Another currency ("900 euro for laundry") is converted with the same rate service as the Convert
+button, which receives the currency code only. Without a rate the amount stays empty.
+It is made of simple rules on your device, no AI. It will not understand everything.
 
 SCHEDULED MONEY IN AND OUT (salary, rent, subscriptions...)
 -----------------------------------------------------------

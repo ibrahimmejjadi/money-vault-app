@@ -3017,7 +3017,7 @@
     setTimeout(done, dur + 400);   // rAF pauses in a background tab: never leave an old balance on screen
   }
 
-  const FX_CODES = ['EUR', 'USD', 'GBP', 'CAD', 'AED', 'CHF', 'SAR'];
+  const FX_CODES = ['MAD', 'EUR', 'USD', 'GBP', 'CAD', 'AED', 'CHF', 'SAR'];
   // ---------- notes you have used before ----------
   // The same note means the same kind of spending: "Marjane" was Groceries last time, so it is
   // Groceries again. Pure: from the transactions, the categories that still exist, a note and a
@@ -3071,7 +3071,7 @@
         <div class="amount-meta"><button type="button" class="link" id="fxToggle">Paid in another currency? Convert →</button></div>
         <div class="fx-row" id="fxRow" hidden>
           <input class="input" id="fxAmount" inputmode="decimal" placeholder="e.g. 200">
-          <select class="input" id="fxCur">${FX_CODES.map(c => `<option>${c}</option>`).join('')}</select>
+          <select class="input" id="fxCur">${FX_CODES.filter(c => c !== state.currency).map(c => `<option>${c}</option>`).join('')}</select>
           <button type="button" class="btn" id="fxGo">Convert</button>
         </div>
         <p class="muted small" id="fxNote"></p>
@@ -3163,11 +3163,13 @@
         $('#fxToggle', m).textContent = row.hidden ? 'Paid in another currency? Convert →' : 'Hide converter';
         if (!row.hidden) $('#fxAmount', m).focus();
       });
-      $('#fxGo', m).addEventListener('click', async () => {
+      let fxAsk = 0;
+      const convert = async () => {
+        const ask = ++fxAsk;   // a newer sentence or amount makes an older answer worthless
         const amt = parseFloat($('#fxAmount', m).value.replace(',', '.'));
         const from = $('#fxCur', m).value;
         const note = $('#fxNote', m);
-        if (!(amt > 0)) { note.textContent = 'Type an amount above zero first.'; note.className = 'error small'; return; }
+        if (!(amt > 0)) { note.textContent = 'Type an amount above zero first.'; note.className = 'error small'; return false; }
         note.textContent = 'Fetching the live rate…'; note.className = 'muted small';
         try {
           // open.er-api.com (exchangerate-api.com's free, no-key, CORS-open endpoint) - picked
@@ -3178,6 +3180,7 @@
           if (!res.ok) throw new Error('rate service responded ' + res.status);
           if ((+res.headers.get('content-length') || 0) > 200000) throw new Error('unexpected answer');
           const data = await res.json();
+          if (ask !== fxAsk || !m.isConnected || !state) return false;
           const rate = data?.rates?.[state.currency];
           // a rate is a plain positive number; anything else (or absurd) is refused, never typed in
           if (data?.result !== 'success' || typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0 || rate > 1e6) throw new Error('no usable rate returned');
@@ -3186,11 +3189,15 @@
           $('#txAmount', m).dispatchEvent(new Event('input', { bubbles: true }));
           note.textContent = `${nf.format(amt)} ${from} → ${nf.format(converted)} ${state.currency} (rate ${rate.toFixed(4)}, fetched just now). Check the amount before saving.`;
           note.className = 'muted small';
+          return true;
         } catch (err) {
+          if (ask !== fxAsk) return false;
           note.textContent = `Could not fetch a live rate (${err.message}). No internet, or the rate service is down - enter the ${state.currency} amount yourself.`;
           note.className = 'error small';
+          return false;
         }
-      });
+      };
+      $('#fxGo', m).addEventListener('click', convert);
       const seg = $('#txType', m);
       const moveInd = () => {
         const on = $('.on', seg);
@@ -3244,9 +3251,11 @@
           s.value = value;
           s.setAttribute('data-auto', value);   // the styled dropdown redraws on an attribute change
         };
-        const fill = () => {
-          const r = QuickEntry.read($('#sayText', m).value, { accounts: state.accounts, categories: state.categories, today: todayISO() });
+        const fill = async () => {
+          const r = QuickEntry.read($('#sayText', m).value, { accounts: state.accounts, categories: state.categories, past: state.txns, currency: state.currency, today: todayISO() });
           if (!r) return;
+          fxAsk++;
+          $('#fxNote', m).textContent = '';
           const tab = $(`#txType button[data-t="${r.type}"]`, m);
           if (tab && !tab.disabled) tab.click();
           const amt = $('#txAmount', m);
@@ -3255,11 +3264,36 @@
           noteIn.value = r.note;
           pick('#txAcc', r.accountId);
           pick('#txTo', r.toAccountId);
-          if (r.categoryId) { pick('#txCat', r.categoryId); catTouched = true; } else { catTouched = false; autoCat(); }
+          const cats = $('#txCat', m);
+          cats.querySelectorAll('option[data-new]').forEach(o => o.remove());
+          if (r.newCategory) {   // nothing in this vault fits: offered here, made only when you tap Add
+            const o = new Option(r.newCategory, 'new:' + r.newCategory);
+            o.dataset.new = '1';
+            o.dataset.color = catColor(r.newCategory, state.categories.map(c => c.color));
+            cats.append(o);
+          }
+          pick('#txCat', r.categoryId || (r.newCategory ? 'new:' + r.newCategory : ''));
+          catTouched = r.type !== 'transfer' && !r.unsure;
           if (dateCtl) dateCtl.set(r.date); else $('#txDate', m).value = r.date;
           when();
-          $('#sayNote', m).textContent = r.amount ? 'Filled in. Check it, then tap Add.' : 'I could not read a clear amount. Type it in the box below.';
-          if (!r.amount) amt.focus(); else $('#txForm .btn.primary', m).focus();
+          const about = r.type === 'transfer' ? '' : r.newCategory && !r.unsure ? ` "${r.newCategory}" is a new category, made when you tap Add.` : r.unsure ? ' I did not know the category, so check it.' : '';
+          const tell = text => { $('#sayNote', m).textContent = text + about; };
+          let ok = !!r.amount;
+          if (r.foreign) {
+            const said = `${nf.format(r.foreign.amount / 100)} ${r.foreign.currency}`;
+            if (!FX_CODES.includes(r.foreign.currency)) tell(`You said ${said}, which the converter does not know. Type the ${state.currency} amount below.`);
+            else {
+              tell(`Converting ${said}…`);
+              if ($('#fxRow', m).hidden) $('#fxToggle', m).click();
+              $('#fxAmount', m).value = (r.foreign.amount / 100).toFixed(2);
+              pick('#fxCur', r.foreign.currency);
+              ok = await convert();
+              if (!m.isConnected || !state) return;
+              tell(ok ? `Converted from ${said}. Check it, then tap Add.` : `You said ${said}, but there is no rate right now. Type the ${state.currency} amount below.`);
+            }
+          } else tell(ok ? 'Filled in. Check it, then tap Add.' : 'I could not read a clear amount. Type it in the box below.');
+          if (!ok) amt.focus(); else $('#txForm .btn.primary', m).focus();
+          $('#sayText', m).dispatchEvent(new CustomEvent('filled', { detail: { ok, foreign: r.foreign || null } }));
         };
         $('#sayGo', m).addEventListener('click', fill);
         // Enter in this box fills the form; it must not send it
@@ -3282,6 +3316,12 @@
           if (rec.toAccountId === rec.accountId) return ($('#txErr', m).textContent = 'Pick two different accounts.');
         } else {
           rec.categoryId = $('#txCat', m).value;
+          if (rec.categoryId.startsWith('new:')) {
+            const name = rec.categoryId.slice(4);
+            let c = state.categories.find(x => x.name === name && (x.type === type || x.type === 'both'));
+            if (!c) { c = { id: uid(), name, type, color: catColor(name, state.categories.map(x => x.color)) }; state.categories.push(c); }
+            rec.categoryId = c.id;
+          }
           if ($('#txNextMonth', m).checked) rec.forMonth = shiftMonth(monthKey(rec.date), 1);
         }
         const repeat = type === 'transfer' ? 'once' : $('#txRepeat', m)?.value || 'once';
