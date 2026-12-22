@@ -30,6 +30,7 @@ All numbers and names below are made up.
 - Amounts hidden on opening, shown with a PIN
 - Encrypted backup files you keep yourself
 - Optional two-step unlock with an authenticator app (a second screen lock)
+- Type one line such as "paid 30 cash for taxi" (English or French) and the form fills itself
 
 ## How to use it
 

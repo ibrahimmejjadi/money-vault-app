@@ -3055,6 +3055,11 @@
     openModal(`
       <h2>${existing ? 'Edit transaction' : 'New transaction'}</h2>
       <form id="txForm" class="form">
+        ${existing ? '' : `<div class="say">
+          <input class="input" id="sayText" maxlength="160" autocomplete="off" aria-label="Say it in one line" placeholder="Say it in one line: paid 30 cash for taxi">
+          <button type="button" class="btn" id="sayGo">Fill</button>
+        </div>
+        <p class="muted small" id="sayNote" aria-live="polite"></p>`}
         <div class="seg" id="txType">
           <button type="button" data-t="out" class="${t.type === 'out' ? 'on' : ''}">Money out</button>
           <button type="button" data-t="in" class="${t.type === 'in' ? 'on' : ''}">Money in</button>
@@ -3109,7 +3114,7 @@
       // days that already have money on them get a small green (in) / red (out) dot in the calendar
       const perDay = {};
       state.txns.forEach(x => { if (x.type === 'transfer') return; const d = (perDay[x.date] = perDay[x.date] || { in: 0, out: 0 }); d[x.type]++; });
-      if (typeof UI !== 'undefined') UI.datePicker($('#txDateBtn', m), $('#txDate', m), { marks: k => perDay[k] });
+      const dateCtl = typeof UI !== 'undefined' ? UI.datePicker($('#txDateBtn', m), $('#txDate', m), { marks: k => perDay[k] }) : null;
       // Everything below the date says in words what will happen: which month the money counts in,
       // when it asks to be approved, and (for a monthly entry that counts in the next month and
       // starts later) whether last month's one, already paid, should be added now.
@@ -3230,6 +3235,36 @@
       noteIn.addEventListener('input', autoCat);
       noteIn.addEventListener('change', autoCat);
       $$('button[data-t]', seg).forEach(b => b.addEventListener('click', () => { fillNotes(); autoCat(); }));
+
+      // "Say it in one line": fills the form from a sentence (quick.js). It never saves.
+      if ($('#sayText', m)) {
+        const pick = (sel, value) => {
+          const s = $(sel, m);
+          if (!s || !value || ![...s.options].some(o => o.value === value)) return;
+          s.value = value;
+          s.setAttribute('data-auto', value);   // the styled dropdown redraws on an attribute change
+        };
+        const fill = () => {
+          const r = QuickEntry.read($('#sayText', m).value, { accounts: state.accounts, categories: state.categories, today: todayISO() });
+          if (!r) return;
+          const tab = $(`#txType button[data-t="${r.type}"]`, m);
+          if (tab && !tab.disabled) tab.click();
+          const amt = $('#txAmount', m);
+          amt.value = r.amount ? (r.amount / 100).toFixed(2) : '';
+          amt.dispatchEvent(new Event('input', { bubbles: true }));
+          noteIn.value = r.note;
+          pick('#txAcc', r.accountId);
+          pick('#txTo', r.toAccountId);
+          if (r.categoryId) { pick('#txCat', r.categoryId); catTouched = true; } else { catTouched = false; autoCat(); }
+          if (dateCtl) dateCtl.set(r.date); else $('#txDate', m).value = r.date;
+          when();
+          $('#sayNote', m).textContent = r.amount ? 'Filled in. Check it, then tap Add.' : 'I could not read a clear amount. Type it in the box below.';
+          if (!r.amount) amt.focus(); else $('#txForm .btn.primary', m).focus();
+        };
+        $('#sayGo', m).addEventListener('click', fill);
+        // Enter in this box fills the form; it must not send it
+        $('#sayText', m).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fill(); } });
+      }
       $('#txForm', m).addEventListener('submit', e => {
         e.preventDefault();
         const amount = parseAmount($('#txAmount', m).value);
